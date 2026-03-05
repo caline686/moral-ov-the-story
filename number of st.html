@@ -1,0 +1,74 @@
+<script>
+  // List of all students
+  const students = [];
+
+  // Attendance records
+  let attendanceData = [];
+
+  const todayDate = () => new Date().toISOString().slice(0, 10);
+
+  // Function to update the dashboard counts
+  function updateDashboard() {
+    document.getElementById('totalStudents').innerText = students.length;
+
+    // Count how many students marked as Present today
+    const presentToday = attendanceData.filter(rec => rec.date === todayDate() && rec.status === 'Present');
+    // Count unique student IDs who are present today
+    const uniquePresentIds = [...new Set(presentToday.map(rec => rec.id))];
+    document.getElementById('todaysAttendance').innerText = uniquePresentIds.length;
+  }
+
+  // Function to add student if not exists
+  function addStudent(name, id) {
+    if (!students.some(s => s.id === id)) {
+      students.push({ name, id });
+    }
+  }
+
+  // Handle form submission for attendance
+  document.getElementById('addAttendanceForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('studentName').value;
+    const id = document.getElementById('studentID').value;
+    const date = document.getElementById('date').value;
+    const status = document.getElementById('status').value;
+
+    // Add student if new
+    addStudent(name, id);
+
+    // Save attendance record
+    attendanceData.push({ name, id, date, status });
+
+    // Show message
+    document.getElementById('addStatusMsg').innerText = 'Attendance recorded successfully!';
+
+    // Reset form
+    document.getElementById('addAttendanceForm').reset();
+
+    // Update tables and dashboard
+    updateRecordsTable();
+    updateDashboard();
+  });
+
+  function updateRecordsTable() {
+    const table = document.getElementById('recordsTable');
+    table.innerHTML = `<tr>
+      <th>Student Name</th>
+      <th>Student ID</th>
+      <th>Date</th>
+      <th>Status</th>
+    </tr>`;
+    attendanceData.forEach(rec => {
+      const row = table.insertRow();
+      row.insertCell(0).innerText = rec.name;
+      row.insertCell(1).innerText = rec.id;
+      row.insertCell(2).innerText = rec.date;
+      row.insertCell(3).innerText = rec.status;
+    });
+  }
+
+  window.onload = () => {
+    updateRecordsTable();
+    updateDashboard();
+  };
+</script>

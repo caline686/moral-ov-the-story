@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Classwise Student Attendance</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    h1 {
+      margin-top: 20px;
+    }
+    .class-links {
+      margin-bottom: 20px;
+    }
+    .class-links a {
+      margin-right: 15px;
+      cursor: pointer;
+      text-decoration: underline;
+      color: blue;
+    }
+    table {
+      width: 70%;
+      height: 40%;
+      border-collapse: collapse;
+      margin-bottom: 40px;
+      display: none; /* hide all tables initially */
+    }
+    th, td {
+      border: 1px solid #aaa;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+    #saveButton {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Attendance for Multiple Classes</h1>
+  
+  <!-- Links to select class -->
+  <div class="class-links">
+    <a onclick="showClass('L3A')">L3A SWD</a>
+    <a onclick="showClass('L3B')">L3B SWD</a>
+    <a onclick="showClass('L4A')">L4A SWD</a>
+    <a onclick="showClass('L4B')">L4B SWD</a>
+    <a onclick="showClass('L5A')">L5A SWD</a>
+    <a onclick="showClass('L5B')">L5B SWD</a>
+  </div>
+
+  <!-- Tables for each class -->
+  <div id="tablesContainer">
+    <!-- L3A SWD -->
+    <table id="tableL3A">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Full Name</th>
+          <th>Attendance</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- L3B SWD -->
+    <table id="tableL3B">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Full Name</th>
+          <th>Attendance</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- L4A SWD -->
+    <table id="tableL4A">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Full Name</th>
+          <th>Attendance</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- L4B SWD -->
+    <table id="tableL4B">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Full Name</th>
+          <th>Attendance</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- L5A SWD -->
+    <table id="tableL5A">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Full Name</th>
+          <th>Attendance</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- L5B SWD -->
+    <table id="tableL5B">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Full Name</th>
+          <th>Attendance</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <button id="saveButton" onclick="saveCurrentClass()">Save Attendance for This Class</button>
+
+  <script>
+    // Generate sample students for each class
+    const classes = {
+      L3A: [],
+      L3B: [],
+      L4A: [],
+      L4B: [],
+      L5A: [],
+      L5B: []
+    };
+
+    function generateStudents(className, startId) {
+      const students = [];
+      for (let i = 1; i <= 30; i++) {
+        students.push({
+          id: `${startId + i}`,
+          name: `Student ${startId + i}`,
+        });
+      }
+      return students;
+    }
+
+    classes.L3A = generateStudents('L3A', 100);
+    classes.L3B = generateStudents('L3B', 200);
+    classes.L4A = generateStudents('L4A', 300);
+    classes.L4B = generateStudents('L4B', 400);
+    classes.L5A = generateStudents('L5A', 500);
+    classes.L5B = generateStudents('L5B', 600);
+
+    // Populate a specific table
+    function populateTable(classId, students) {
+      const tbody = document.getElementById('table' + classId).querySelector('tbody');
+      tbody.innerHTML = ''; // clear existing rows
+      students.forEach(student => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${student.id}</td>
+          <td>${student.name}</td>
+          <td><input type="checkbox" class="attendanceCheckbox" data-class="${classId}" data-id="${student.id}" data-name="${student.name}"></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Initially populate all tables
+    for (const className in classes) {
+      populateTable(className, classes[className]);
+    }
+
+    // Show only selected class table
+    function showClass(classCode) {
+      // Hide all tables
+      const tables = document.querySelectorAll('table');
+      tables.forEach(t => t.style.display = 'none');
+
+      // Show selected table
+      const selectedTable = document.getElementById('table' + classCode);
+      if (selectedTable) {
+        selectedTable.style.display = 'table';
+      }
+    }
+
+    // Save attendance for the current visible class
+    function saveCurrentClass() {
+      // Find visible table
+      const tables = document.querySelectorAll('table');
+      let visibleTable = null;
+      tables.forEach(t => {
+        if (t.style.display !== 'none') {
+          visibleTable = t;
+        }
+      });
+      if (!visibleTable) {
+        alert('Please select a class first.');
+        return;
+      }
+      const classId = visibleTable.id.replace('table', '');
+      const checkboxes = visibleTable.querySelectorAll('.attendanceCheckbox');
+      const today = new Date().toISOString().split('T')[0];
+      const records = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+
+      checkboxes.forEach(cb => {
+        if (cb.checked) {
+          records.push({
+            class: classId,
+            id: cb.getAttribute('data-id'),
+            name: cb.getAttribute('data-name'),
+            date: today,
+            status: 'Present'
+          });
+        }
+      });
+
+      localStorage.setItem('attendanceRecords', JSON.stringify(records));
+      alert('Attendance for ' + classId + ' saved!');
+    }
+
+    // Show default class on load
+    showClass('L3A');
+  </script>
+</body>
+</html>

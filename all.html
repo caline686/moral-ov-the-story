@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Attendance Management</title>
+<style>
+  body {
+    font-family: Arial, sans-serif; margin: 0; background-color: #f0f2f5;
+  }
+  .sidebar {
+    width: 230px; background: #34495e; height: 100vh; position: fixed; top: 0; left: 0; padding: 20px; color: white;
+  }
+  .sidebar h2 {
+    margin-top: 0; font-size: 20px; text-align: center;
+  }
+  .sidebar a {
+    display: block; color: white; text-decoration: none; margin: 15px 0; font-size: 16px; cursor: pointer; padding: 8px; border-radius: 4px;
+  }
+  .sidebar a:hover {
+    background-color: #2c3e50;
+  }
+  .content {
+    margin-left: 250px; padding: 20px; padding-top: 30px;
+  }
+  /* Sections */
+  section {
+    display: none;
+  }
+  section.active {
+    display: block;
+  }
+
+  /* Styles for forms and tables */
+  h1 {
+    color: #2c3e50;
+  }
+  form {
+    max-width: 500px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  label {
+    display: block; margin-top: 10px; font-weight: bold;
+  }
+  input, select {
+    width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px;
+  }
+  button {
+    margin-top: 15px; padding: 10px 20px; background-color: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer;
+  }
+  button:hover {
+    background-color: #219150;
+  }
+  table {
+    width: 100%; border-collapse: collapse; margin-top: 20px;
+  }
+  th, td {
+    border: 1px solid #ccc; padding: 8px; text-align: left;
+  }
+  th {
+    background-color: #f4f4f4;
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<h2>Student Attendance</h2>
+<a data-section="dashboard">Dashboard</a>
+<a data-section="addAttendance">Add Attendance</a>
+<a data-section="recordAttendance">Record Attendance</a>
+<a data-section="attendanceRecords">Attendance Records</a>
+</div>
+
+<div class="content">
+<!-- Dashboard Section -->
+<section id="dashboard" class="active">
+<h1>Dashboard</h1>
+<div style="display:flex; gap:20px;">
+  <div style="background:#fff; padding:20px; border-radius:8px; flex:1;">
+    <h2>Total Students</h2>
+    <p id="totalStudents">100</p>
+  </div>
+  <div style="background:#fff; padding:20px; border-radius:8px; flex:1;">
+    <h2>Today's Attendance</h2>
+    <p id="todaysAttendance">90</p>
+  </div>
+</div>
+</section>
+
+<!-- Add Attendance Section -->
+<section id="addAttendance">
+<h1>Add Student Attendance</h1>
+<form id="addAttendanceForm">
+<label for="studentName">Student Name:</label>
+<input type="text" id="studentName" required />
+
+<label for="studentID">Student ID:</label>
+<input type="text" id="studentID" required />
+
+<label for="date">Date:</label>
+<input type="date" id="date" required />
+
+<label for="status">Status:</label>
+<select id="status" required>
+  <option value="Present">Present</option>
+  <option value="Absent">Absent</option>
+</select>
+
+<button type="submit">Record Attendance</button>
+</form>
+<p id="addStatusMsg" style="margin-top:10px; color:green;"></p>
+</section>
+
+<!-- Record Attendance Page -->
+<section id="recordAttendance">
+<h1>Record Attendance</h1>
+<table id="attendanceTable">
+<tr>
+  <th>Student Name</th>
+  <th>Student ID</th>
+  <th>Date</th>
+  <th>Status</th>
+</tr>
+<!-- Sample data -->
+<tr>
+  <td>John Doe</td>
+  <td>12345</td>
+  <td>2023-10-01</td>
+  <td>Present</td>
+</tr>
+<tr>
+  <td>Jane Smith</td>
+  <td>67890</td>
+  <td>2023-10-01</td>
+  <td>Absent</td>
+</tr>
+</table>
+</section>
+
+<!-- Attendance Records Page -->
+<section id="attendanceRecords">
+<h1>Attendance Records</h1>
+<table id="recordsTable">
+<tr>
+  <th>Student Name</th>
+  <th>Student ID</th>
+  <th>Date</th>
+  <th>Status</th>
+</tr>
+<!-- Data will be appended here -->
+</table>
+</section>
+</div>
+
+<script>
+  // JavaScript for navigation
+  const links = document.querySelectorAll('.sidebar a');
+  const sections = document.querySelectorAll('section');
+
+  links.forEach(link => {
+    link.addEventListener('click', () => {
+      const target = link.getAttribute('data-section');
+      sections.forEach(sec => {
+        sec.classList.toggle('active', sec.id === target);
+      });
+    });
+  });
+
+  // Data storage (simulate database)
+  let attendanceData = [
+    { name: 'John Doe', id: '12345', date: '2023-10-01', status: 'Present' },
+    { name: 'Jane Smith', id: '67890', date: '2023-10-01', status: 'Absent' },
+  ];
+
+  // Function to update attendance records table
+  function updateRecordsTable() {
+    const table = document.getElementById('recordsTable');
+    // Clear existing rows except header
+    table.innerHTML = `<tr>
+      <th>Student Name</th>
+      <th>Student ID</th>
+      <th>Date</th>
+      <th>Status</th>
+    </tr>`;
+    attendanceData.forEach(record => {
+      const row = table.insertRow();
+      row.insertCell(0).innerText = record.name;
+      row.insertCell(1).innerText = record.id;
+      row.insertCell(2).innerText = record.date;
+      row.insertCell(3).innerText = record.status;
+    });
+  }
+
+  // Handle form submission for adding attendance
+  document.getElementById('addAttendanceForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('studentName').value;
+    const id = document.getElementById('studentID').value;
+    const date = document.getElementById('date').value;
+    const status = document.getElementById('status').value;
+
+    // Save new record
+    attendanceData.push({ name, id, date, status });
+
+    // Show success message
+    document.getElementById('addStatusMsg').innerText = 'Attendance recorded successfully!';
+
+    // Reset form
+    document.getElementById('addAttendanceForm').reset();
+
+    // Update tables
+    updateRecordsTable();
+
+    // Update today's attendance count
+    const today = new Date().toISOString().slice(0, 10);
+    const todayCount = attendanceData.filter(rec => rec.date === today && rec.status === 'Present').length;
+    document.getElementById('todaysAttendance').innerText = todayCount;
+  });
+
+  // Initialize records table
+  window.onload = () => {
+    updateRecordsTable();
+  };
+
+
+
+
+
+
+
+
+
+
+
+  
+</script>
+
+</body>
+</html>

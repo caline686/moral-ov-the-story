@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Attendance System - All in One</title>
+<style>
+  body {
+    font-family: Arial, sans-serif; margin: 0; background-color: #f0f2f5;
+  }
+  header {
+    background-color: #34495e; color: white; padding: 15px; text-align: center;
+  }
+  nav {
+    display: flex; justify-content: center; background-color: #2c3e50;
+  }
+  nav button {
+    background: none; border: none; color: white; padding: 14px 20px; cursor: pointer; font-size: 16px;
+  }
+  nav button:hover {
+    background-color: #2980b9;
+  }
+  .section {
+    display: none;
+    padding: 20px;
+  }
+  .active {
+    display: block;
+  }
+  /* Styles for dashboard, manage, records */
+  h1 {
+    text-align: center; color: #2c3e50;
+  }
+  /* Dashboard cards */
+  .cards {
+    display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 20px;
+  }
+  .card {
+    background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 8px rgba(0,0,0,0.1); width: 200px; text-align: center;
+  }
+  /* Manage attendance styles */
+  .class-buttons {
+    margin: 20px 0; text-align: center;
+  }
+  .class-buttons button {
+    margin: 5px; padding: 8px 12px; border: none; background-color: #2980b9; color: #fff; border-radius: 4px; cursor: pointer;
+  }
+  .class-buttons button:hover {
+    background-color: #3498db;
+  }
+  table {
+    width: 100%; border-collapse: collapse; margin-top: 20px;
+  }
+  th, td {
+    border: 1px solid #ccc; padding: 8px; text-align: center;
+  }
+  th {
+    background-color: #f4f4f4;
+  }
+  /* Records table styles */
+  #recordsTable {
+    width: 100%; border-collapse: collapse; margin-top: 20px;
+  }
+  #recordsTable th, #recordsTable td {
+    border: 1px solid #ccc; padding: 8px;
+  }
+  #recordsTable th {
+    background-color: #f4f4f4;
+  }
+  /* Buttons */
+  button {
+    padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;
+  }
+  #saveBtn {
+    background-color: #27ae60; color: #fff; margin-top: 20px;
+  }
+  #saveBtn:hover {
+    background-color: #219150;
+  }
+  /* Feedback message */
+  #statusMsg {
+    text-align: center; margin-top: 10px; font-weight: bold;
+  }
+</style>
+</head>
+<body>
+<header>
+<h2>Student Attendance System</h2>
+</header>
+<nav>
+  <button onclick="showSection('dashboard')">Dashboard</button>
+  <button onclick="showSection('manage')">Manage Attendance</button>
+  <button onclick="showSection('records')">Records</button>
+</nav>
+
+<div id="dashboard" class="section active">
+<h1>Dashboard</h1>
+<div class="cards">
+  <div class="card">
+    <h2>Total Students</h2>
+    <p id="totalStudents">0</p>
+  </div>
+  <div class="card">
+    <h2>Today's Attendance</h2>
+    <p id="todaysAttendance">0</p>
+  </div>
+</div>
+</div>
+
+<div id="manage" class="section">
+<h1>Manage Attendance</h1>
+<div class="class-buttons">
+  <button onclick="showClass('L3A')">L3A SWD</button>
+  <button onclick="showClass('L3B')">L3B SWD</button>
+  <button onclick="showClass('L4A')">L4A SWD</button>
+  <button onclick="showClass('L4B')">L4B SWD</button>
+  <button onclick="showClass('L5A')">L5A SWD</button>
+  <button onclick="showClass('L5B')">L5B SWD</button>
+</div>
+<h2>Selected Class: <span id="currentClass">None</span></h2>
+<div id="classTableContainer"></div>
+<button id="saveBtn" onclick="saveAttendance()">Save Attendance for Current Class</button>
+<div id="statusMsg"></div>
+</div>
+
+<div id="records" class="section">
+<h1>Attendance Records</h1>
+<table id="recordsTable">
+<tr>
+<th>Class</th>
+<th>Student ID</th>
+<th>Full Name</th>
+<th>Date</th>
+<th>Status</th>
+</tr>
+</table>
+</div>
+
+<script>
+  // Navigation
+  function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+    if (sectionId === 'records') loadRecords();
+  }
+
+  // Data
+  const classes = {
+    L3A: [], L3B: [], L4A: [], L4B: [], L5A: [], L5B: []
+  };
+
+  function generateStudents(className, startId) {
+    const students = [];
+    for (let i=1; i<=30; i++) {
+      students.push({ id: `${startId + i}`, name: `Student ${startId + i}` });
+    }
+    return students;
+  }
+
+  classes.L3A = generateStudents('L3A', 100);
+  classes.L3B = generateStudents('L3B', 200);
+  classes.L4A = generateStudents('L4A', 300);
+  classes.L4B = generateStudents('L4B', 400);
+  classes.L5A = generateStudents('L5A', 500);
+  classes.L5B = generateStudents('L5B', 600);
+
+  // Dashboard
+  function updateDashboard() {
+    const totalStudents = 180; // Total students in system
+    document.getElementById('totalStudents').innerText = totalStudents;
+    const today = new Date().toISOString().slice(0,10);
+    const records = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+    const todayRecords = records.filter(r => r.date === today && r.status === 'Present');
+    document.getElementById('todaysAttendance').innerText = todayRecords.length;
+  }
+  updateDashboard();
+
+  // Manage Attendance
+  let currentClass = '';
+
+  function showClass(className) {
+    currentClass = className;
+    document.getElementById('currentClass').innerText = className;
+    renderClassTable(className);
+    document.getElementById('statusMsg').innerText = '';
+  }
+
+  function renderClassTable(className) {
+    const container = document.getElementById('classTableContainer');
+    container.innerHTML = '';
+    const students = classes[className];
+    const table = document.createElement('table');
+    table.id = 'table_' + className;
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Full Name</th>
+          <th>Present</th>
+          <th>Absent</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    `;
+    students.forEach(s => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${s.id}</td>
+        <td>${s.name}</td>
+        <td style="text-align:center;"><input type="checkbox" class="present" data-id="${s.id}"></td>
+        <td style="text-align:center;"><input type="checkbox" class="absent" data-id="${s.id}"></td>
+      `;
+      table.querySelector('tbody').appendChild(row);
+    });
+    container.appendChild(table);
+  }
+
+  function saveAttendance() {
+    if (!currentClass) {
+      alert('Please select a class first.');
+      return;
+    }
+    const checkboxesPresent = document.querySelectorAll('#table_' + currentClass + ' .present');
+    const checkboxesAbsent = document.querySelectorAll('#table_' + currentClass + ' .absent');
+    const absents = new Set();
+    checkboxesAbsent.forEach(cb => absents.add(cb.dataset.id));
+    const records = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+    const today = new Date().toISOString().slice(0,10);
+    checkboxesPresent.forEach(cb => {
+      const id = cb.dataset.id;
+      const student = classes[currentClass].find(s => s.id === id);
+      const name = student ? student.name : '';
+      const status = absents.has(id) ? 'Absent' : 'Present';
+      records.push({ class: currentClass, id, name, date: today, status });
+    });
+    localStorage.setItem('attendanceRecords', JSON.stringify(records));
+    document.getElementById('statusMsg').innerText = 'Attendance saved!';
+    updateDashboard();
+  }
+
+  // Load records for display
+  function loadRecords() {
+    const tbody = document.getElementById('recordsTable');
+    // Clear existing rows except header
+    tbody.innerHTML = `
+      <tr>
+        <th>Class</th>
+        <th>Student ID</th>
+        <th>Full Name</th>
+        <th>Date</th>
+        <th>Status</th>
+      </tr>
+    `;
+    const records = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+    records.forEach(r => {
+      const row = tbody.insertRow();
+      row.innerHTML = `
+        <td>${r.class}</td>
+        <td>${r.id}</td>
+        <td>${r.name}</td>
+        <td>${r.date}</td>
+        <td>${r.status}</td>
+      `;
+    });
+  }
+
+  // Initialize first class view
+  showClass('L3A');
+</script>
+</body>
+</html>

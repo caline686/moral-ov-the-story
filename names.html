@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Classwise Student Attendance</title>
+<style>
+  body {
+    font-family: Arial, sans-serif; margin: 0; background-color: #f0f2f5;
+  }
+  .sidebar {
+    width: 230px; background: #34495e; height: 100vh; position: fixed; top: 0; left: 0; padding: 20px; color: white;
+  }
+  .sidebar h2 {
+    margin-top: 0; font-size: 20px; text-align: center;
+  }
+  .sidebar a {
+    display: block; color: white; text-decoration: none; margin: 15px 0; font-size: 16px; cursor: pointer; padding: 8px; border-radius: 4px;
+  }
+  .sidebar a:hover {
+    background-color: #2c3e50;
+  }
+  .content {
+    margin-left: 250px; padding: 20px; padding-top: 30px;
+  }
+  /* Sections */
+  section {
+    display: none;
+  }
+  section.active {
+    display: block;
+  }
+
+  /* Styles for table and controls */
+  h1 {
+    color: #2c3e50;
+  }
+  #studentListContainer {
+    margin-top: 20px;
+  }
+  table {
+    width: 100%; border-collapse: collapse; margin-top: 10px;
+  }
+  th, td {
+    border: 1px solid #ccc; padding: 8px; text-align: left;
+  }
+  th {
+    background-color: #f4f4f4;
+  }
+  #saveAttendanceBtn {
+    margin-top: 15px; padding: 10px 20px; background-color: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer;
+  }
+  #saveAttendanceBtn:hover {
+    background-color: #219150;
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<h2>Student Attendance</h2>
+<a data-section="dashboard">Dashboard</a>
+<a data-section="manageAttendance">Manage Attendance</a>
+<a data-section="attendanceRecords">Attendance Records</a>
+</div>
+
+<div class="content">
+<!-- Dashboard -->
+<section id="dashboard" class="active">
+<h1>Dashboard</h1>
+<div style="display:flex; gap:20px;">
+  <div style="background:#fff; padding:20px; border-radius:8px; flex:1;">
+    <h2>Total Students</h2>
+    <p id="totalStudents">0</p>
+  </div>
+  <div style="background:#fff; padding:20px; border-radius:8px; flex:1;">
+    <h2>Today's Attendance</h2>
+    <p id="todaysAttendance">0</p>
+  </div>
+</div>
+</section>
+
+<!-- Manage Attendance Section -->
+<section id="manageAttendance">
+<h1>Manage Student Attendance</h1>
+<!-- Class selection buttons -->
+<div style="margin-bottom:15px;">
+  <button onclick="showClass('L3A')">L3A SWD</button>
+  <button onclick="showClass('L3B')">L3B SWD</button>
+  <button onclick="showClass('L4A')">L4A SWD</button>
+  <button onclick="showClass('L4B')">L4B SWD</button>
+  <button onclick="showClass('L5A')">L5A SWD</button>
+  <button onclick="showClass('L5B')">L5B SWD</button>
+</div>
+
+<!-- Student list and checkboxes -->
+<div id="studentListContainer">
+  <table id="studentTable">
+    <thead>
+      <tr>
+        <th>Select</th>
+        <th>Student ID</th>
+        <th>Full Name</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<button id="saveAttendanceBtn" onclick="saveAttendance()">Save Attendance</button>
+<p id="statusMsg" style="margin-top:10px; color:green;"></p>
+</section>
+
+<!-- Attendance Records -->
+<section id="attendanceRecords">
+<h1>Attendance Records</h1>
+<table id="recordsTable">
+<tr>
+  <th>Class</th>
+  <th>Student ID</th>
+  <th>Full Name</th>
+  <th>Date</th>
+  <th>Status</th>
+</tr>
+<!-- Data will be appended here -->
+</table>
+</section>
+</div>
+
+<script>
+  // Data setup
+  const classes = {
+    L3A: [], L3B: [], L4A: [], L4B: [], L5A: [], L5B: []
+  };
+
+  function generateStudents(className, startId) {
+    const students = [];
+    for (let i=1; i<=30; i++) {
+      students.push({
+        id: `${startId + i}`,
+        name: `Student ${startId + i}`
+      });
+    }
+    return students;
+  }
+
+  // Populate classes
+  classes.L3A = generateStudents('L3A', 100);
+  classes.L3B = generateStudents('L3B', 200);
+  classes.L4A = generateStudents('L4A', 300);
+  classes.L4B = generateStudents('L4B', 400);
+  classes.L5A = generateStudents('L5A', 500);
+  classes.L5B = generateStudents('L5B', 600);
+
+  let currentClass = null;
+
+  // Utility: Show sections
+  const sections = document.querySelectorAll('section');
+  function showSection(id) {
+    sections.forEach(sec => sec.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // Show class student list
+  function showClass(className) {
+    currentClass = className;
+    populateStudentTable(classes[className]);
+    showSection('manageAttendance');
+  }
+
+  // Populate student table
+  function populateStudentTable(students) {
+    const tbody = document.querySelector('#studentTable tbody');
+    tbody.innerHTML = '';
+    students.forEach(s => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><input type="checkbox" class="studentCheckbox" data-id="${s.id}" data-name="${s.name}"></td>
+        <td>${s.id}</td>
+        <td>${s.name}</td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+
+  // Save attendance
+  function saveAttendance() {
+    if (!currentClass) {
+      alert('Please select a class.');
+      return;
+    }
+    const checkboxes = document.querySelectorAll('.studentCheckbox');
+    const today = new Date().toISOString().split('T')[0];
+    const records = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+
+    checkboxes.forEach(cb => {
+      if (cb.checked) {
+        records.push({
+          class: currentClass,
+          id: cb.getAttribute('data-id'),
+          name: cb.getAttribute('data-name'),
+          date: today,
+          status: 'Present'
+        });
+      }
+    });
+    localStorage.setItem('attendanceRecords', JSON.stringify(records));
+    document.getElementById('statusMsg').innerText = 'Attendance recorded successfully!';
+    // Update attendance records table
+    updateRecordsTable();
+  }
+
+  // Update records table
+  function updateRecordsTable() {
+    const table = document.getElementById('recordsTable');
+    table.innerHTML = `
+      <tr>
+        <th>Class</th>
+        <th>Student ID</th>
+        <th>Full Name</th>
+        <th>Date</th>
+        <th>Status</th>
+      </tr>`;
+    const records = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+    records.forEach(r => {
+      const row = table.insertRow();
+      row.insertCell(0).innerText = r.class;
+      row.insertCell(1).innerText = r.id;
+      row.insertCell(2).innerText = r.name;
+      row.insertCell(3).innerText = r.date;
+      row.insertCell(4).innerText = r.status;
+    });
+  }
+
+  // Initialize dashboard
+  window.onload = () => {
+    updateRecordsTable();
+    // Show dashboard initially
+    showSection('dashboard');
+  };
+</script>
+
+</body>
+</html>

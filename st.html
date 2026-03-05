@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Attendance System - Advanced Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --primary-light: #818cf8;
+    --secondary: #ec4899;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --dark: #1f2937;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-600: #4b5563;
+    --text-dark: #111827;
+    --border-radius: 16px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  header {
+    background-image: url('download.jpeg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: white;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: -1;
+  }
+
+  header.thin {
+    padding: 0.8rem 2.5rem;
+  }
+
+  header.thin h1 {
+    font-size: 0;
+    margin: 0;
+  }
+
+  header.thin .header-subtitle {
+    display: none;
+  }
+
+  header.thin nav {
+    margin-top: 0;
+    height: 8px; /* slightly shorter when header is thin */
+  }
+
+  header:hover {
+    padding: 2.5rem;
+  }
+
+  header:hover h1 {
+    font-size: 3em;
+  }
+
+  header:hover .header-subtitle {
+    display: block;
+  }
+
+  header:hover nav {
+    margin-top: 1.5rem;
+  }
+
+  h1 {
+    font-size: 3em;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    letter-spacing: -0.5px;
+    transition: font-size 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 5;
+  }
+
+  .header-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 5;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    justify-content: center;
+    position: relative;
+    z-index: 5;
+  }
+
+  .logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  /* Navigation */
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    height: 10px;
+    flex-wrap: wrap;
+    transition: margin-top 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 10;
+  }
+
+  header.thin nav {
+    gap: 0.2rem;
+    height: 8px;
+  }
+
+  header.thin nav button {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  nav button {
+    padding: 0.8rem 1.8rem;
+    border: none;
+    border-radius: 12px;
+    background: #2563eb;
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid #1d4ed8;
+    position: relative;
+    overflow: hidden;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  }
+
+  header.thin nav button:hover {
+    padding: 0.8rem 1.8rem;
+    font-size: 1rem;
+  }
+
+  nav button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.15);
+    transition: left 0.3s ease;
+    z-index: -1;
+  }
+
+  nav button:hover::before {
+    left: 0;
+  }
+
+  nav button:hover {
+    background: #1d4ed8;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.4);
+    border-color: #1e40af;
+  }
+
+  nav button.active {
+    background: #1e40af;
+    border-color: #1e3a8a;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.5);
+  }
+
+  .main-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* Sections */
+  .section {
+    display: none;
+    animation: fadeIn 0.4s ease-in;
+  }
+
+  .section.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* HOME SECTION */
+  .home-section {
+    background: linear-gradient(135deg, #fff 0%, #f9fafb 100%);
+    border-radius: var(--border-radius);
+    padding: 3rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+  }
+
+  .welcome-hero {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .welcome-hero h2 {
+    font-size: 2.5em;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  .welcome-hero p {
+    font-size: 1.2rem;
+    color: var(--gray-600);
+    line-height: 1.8;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  /* Dashboard Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .stat-card {
+    background: linear-gradient(135deg, var(--gray-50) 0%, white 100%);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    border-left: 5px solid var(--primary);
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 40px rgba(99, 102, 241, 0.15);
+    border-left-color: var(--primary-light);
+  }
+
+  .stat-card.success {
+    border-left-color: var(--success);
+  }
+
+  .stat-card.danger {
+    border-left-color: var(--danger);
+  }
+
+  .stat-card.warning {
+    border-left-color: var(--warning);
+  }
+
+  .stat-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .stat-label {
+    font-size: 0.95rem;
+    color: var(--gray-600);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-card.success .stat-value {
+    color: var(--success);
+  }
+
+  .stat-card.danger .stat-value {
+    color: var(--danger);
+  }
+
+  .stat-card.warning .stat-value {
+    color: var(--warning);
+  }
+
+  .stat-desc {
+    font-size: 0.85rem;
+    color: var(--gray-400);
+  }
+
+  /* Features Grid */
+  .features-section h3 {
+    font-size: 1.8rem;
+    margin-bottom: 2rem;
+    color: var(--text-dark);
+    font-weight: 700;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .feature-card {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+    border-top: 4px solid var(--primary);
+  }
+
+  .feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(99, 102, 241, 0.15);
+  }
+
+  .feature-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .feature-card h4 {
+    font-size: 1.3rem;
+    color: var(--text-dark);
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+  }
+
+  .feature-card p {
+    color: var(--gray-600);
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+
+  /* MANAGE SECTION */
+  .manage-container {
+    padding: 2rem 0;
+  }
+
+  .manage-header {
+    margin-bottom: 2rem;
+  }
+
+  .manage-header h2 {
+    font-size: 2.2rem;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+
+  .manage-header p {
+    color: var(--gray-600);
+    font-size: 1rem;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(99, 102, 241, 0.15);
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 1.5rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .card-content {
+    padding: 1.5rem;
+    flex: 1;
+    overflow-y: auto;
+    max-height: 600px;
+  }
+
+  .card-content::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .card-content::-webkit-scrollbar-track {
+    background: var(--gray-100);
+    border-radius: 10px;
+  }
+
+  .card-content::-webkit-scrollbar-thumb {
+    background: var(--gray-300);
+    border-radius: 10px;
+  }
+
+  .card-content::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-400);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  thead {
+    background: var(--gray-100);
+    position: sticky;
+    top: 0;
+  }
+
+  th {
+    padding: 0.75rem;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text-dark);
+    border-bottom: 2px solid var(--gray-200);
+  }
+
+  td {
+    padding: 0.75rem;
+    text-align: center;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  tbody tr:hover {
+    background: var(--gray-50);
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--gray-50);
+  }
+
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--primary);
+  }
+
+  .save-btn, .save-all-btn {
+    padding: 1rem 2.5rem;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+    color: white;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+  }
+
+  .save-btn:hover, .save-all-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(16, 185, 129, 0.35);
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  }
+
+  .save-all-btn {
+    width: fit-content;
+    margin: 0 auto;
+    display: block;
+  }
+
+  /* RECORDS SECTION */
+  .records-container {
+    padding: 2rem 0;
+  }
+
+  .records-header {
+    margin-bottom: 2rem;
+  }
+
+  .records-header h2 {
+    font-size: 2.2rem;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+
+  .records-header p {
+    color: var(--gray-600);
+    font-size: 1rem;
+  }
+
+  .record-section {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    overflow-x: auto;
+  }
+
+  .record-section h3 {
+    font-size: 1.4rem;
+    color: var(--text-dark);
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--gray-200);
+  }
+
+  .record-section table {
+    min-width: 100%;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  .status-present {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success);
+  }
+
+  .status-absent {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+  }
+
+  .no-records {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--gray-600);
+    font-size: 1.1rem;
+  }
+
+  .no-records-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+
+  /* ABOUT US SECTION */
+  .about-section {
+    background: linear-gradient(135deg, #fff 0%, #f9fafb 100%);
+    border-radius: var(--border-radius);
+    padding: 3rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+  }
+
+  .about-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .about-header h2 {
+    font-size: 2.5em;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  .about-header p {
+    font-size: 1.1rem;
+    color: var(--gray-600);
+    line-height: 1.8;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .team-card {
+    background: white;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+  }
+
+  .team-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 50px rgba(99, 102, 241, 0.15);
+  }
+
+  .team-avatar {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+  }
+
+  .team-info {
+    padding: 2rem;
+  }
+
+  .team-name {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .team-role {
+    font-size: 0.9rem;
+    color: var(--primary);
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .team-desc {
+    font-size: 0.95rem;
+    color: var(--gray-600);
+    line-height: 1.6;
+  }
+
+  /* CONTACT SECTION */
+  .contact-section {
+    background: linear-gradient(135deg, #fff 0%, #f9fafb 100%);
+    border-radius: var(--border-radius);
+    padding: 3rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+  }
+
+  .contact-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .contact-header h2 {
+    font-size: 2.5em;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  .contact-header p {
+    font-size: 1.1rem;
+    color: var(--gray-600);
+    line-height: 1.8;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .contact-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+
+  .contact-form {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  }
+
+  .form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(99, 102, 241, 0.35);
+  }
+
+  .contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .info-card {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    border-left: 5px solid var(--primary);
+  }
+
+  .info-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .info-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .info-content {
+    color: var(--gray-600);
+    line-height: 1.6;
+  }
+
+  /* ATTENDANCE REPORT SECTION */
+  .report-section {
+    background: linear-gradient(135deg, #fff 0%, #f9fafb 100%);
+    border-radius: var(--border-radius);
+    padding: 3rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+  }
+
+  .report-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .report-header h2 {
+    font-size: 2.5em;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  .report-header p {
+    font-size: 1.1rem;
+    color: var(--gray-600);
+  }
+
+  .report-filters {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .filter-group label {
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .filter-group select,
+  .filter-group input {
+    padding: 0.75rem;
+    border: 2px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+  }
+
+  .filter-group select:focus,
+  .filter-group input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  }
+
+  .report-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .report-stat-card {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    border-top: 4px solid var(--primary);
+  }
+
+  .report-stat-card.high-attendance {
+    border-top-color: var(--success);
+  }
+
+  .report-stat-card.low-attendance {
+    border-top-color: var(--danger);
+  }
+
+  .report-stat-label {
+    font-size: 0.95rem;
+    color: var(--gray-600);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .report-stat-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .report-stat-card.high-attendance .report-stat-value {
+    color: var(--success);
+  }
+
+  .report-stat-card.low-attendance .report-stat-value {
+    color: var(--danger);
+  }
+
+  .report-table-wrapper {
+    background: white;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    overflow-x: auto;
+  }
+
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .no-report-data {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--gray-600);
+  }
+
+  .export-btn {
+    margin-top: 2rem;
+    padding: 0.8rem 2rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+  }
+
+  .export-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(99, 102, 241, 0.35);
+  }
+
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .cards {
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
+
+    .contact-wrapper {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    header {
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+    }
+
+    .main-container {
+      padding: 1rem;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .cards {
+      grid-template-columns: 1fr;
+    }
+
+    .features-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .team-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .report-stats {
+      grid-template-columns: 1fr;
+    }
+
+    nav {
+      gap: 0.3rem;
+    }
+
+    nav button {
+      padding: 0.6rem 1.2rem;
+      font-size: 0.85rem;
+    }
+
+    .about-section,
+    .contact-section,
+    .report-section {
+      padding: 2rem 1rem;
+    }
+
+    .about-header h2,
+    .contact-header h2,
+    .report-header h2 {
+      font-size: 1.8rem;
+    }
+
+    .welcome-hero h2 {
+      font-size: 1.8rem;
+    }
+  }
+
+  /* Animations */
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .stat-card {
+    animation: slideIn 0.5s ease forwards;
+  }
+
+  .stat-card:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+
+  .stat-card:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+
+  .stat-card:nth-child(4) {
+    animation-delay: 0.3s;
+  }
+</style>
+</head>
+<body>
+<div class="nav">
+<header>
+  <h1>📚 Attendance Management</h1>
+  <p class="header-subtitle">Professional Student Attendance Tracking System</p>
+  <nav>
+  
+    <button onclick="showSection('home')" class="nav-btn active">🏠 Home</button>
+    <button onclick="showSection('manage')" class="nav-btn">✏️ Manage</button>
+    <button onclick="showSection('view')" class="nav-btn">📊 Records</button>
+    <button onclick="showSection('report')" class="nav-btn">📋 Report</button>
+    <button onclick="showSection('about')" class="nav-btn">ℹ️ About</button>
+    <button onclick="showSection('contact')" class="nav-btn">📧 Contact</button>
+  </nav>
+</header>
+</div>
+
+<div class="main-container">
+  <!-- Home Section -->
+  <div id="home" class="section active">
+    <div class="home-section">
+      <div class="welcome-hero">
+        <h2>Welcome to Your Attendance System</h2>
+        <p>Efficiently manage student attendance across multiple classes with our advanced tracking system. Real-time updates, detailed analytics, and comprehensive reporting at your fingertips.</p>
+      </div>
+
+      <!-- Dashboard Statistics -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-label">Total Students</div>
+          <div class="stat-value" id="totalStudents">0</div>
+          <div class="stat-desc">Across all classes</div>
+        </div>
+
+        <div class="stat-card success">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Present Today</div>
+          <div class="stat-value" id="presentToday">0</div>
+          <div class="stat-desc">Currently tracked</div>
+        </div>
+
+        <div class="stat-card danger">
+          <div class="stat-icon">❌</div>
+          <div class="stat-label">Absent Today</div>
+          <div class="stat-value" id="absentToday">0</div>
+          <div class="stat-desc">Marked as absent</div>
+        </div>
+
+        <div class="stat-card warning">
+          <div class="stat-icon">📅</div>
+          <div class="stat-label">Attendance Rate</div>
+          <div class="stat-value" id="attendanceRate">0%</div>
+          <div class="stat-desc">Overall performance</div>
+        </div>
+      </div>
+
+      <!-- Features Section -->
+      <div class="features-section">
+        <h3>Key Features</h3>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <h4>Daily Tracking</h4>
+            <p>Track student attendance on a daily basis with real-time updates and instant synchronization across the system.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📈</div>
+            <h4>Analytics Dashboard</h4>
+            <p>View comprehensive reports and statistics about student attendance patterns and performance metrics.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💾</div>
+            <h4>Secure Storage</h4>
+            <p>All attendance data is securely stored and can be accessed anytime with complete data integrity.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔔</div>
+            <h4>Quick Actions</h4>
+            <p>Manage multiple classes simultaneously with our intuitive interface and batch operations.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h4>Responsive Design</h4>
+            <p>Access the system from any device - desktop, tablet, or mobile with full functionality.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔐</div>
+            <h4>Data Privacy</h4>
+            <p>Enterprise-grade security ensures student information remains confidential and protected.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Attendance Section -->
+  <div id="manage" class="section manage-container">
+    <div class="manage-header">
+      <h2>Manage Attendance</h2>
+      <p>Mark attendance for students in each class. Check Present or Absent for each student.</p>
+    </div>
+    <div class="cards" id="classesContainer"></div>
+    <button class="save-all-btn" onclick="saveAllAttendance()">💾 Save All Attendance</button>
+  </div>
+
+  <!-- View Records Section -->
+  <div id="view" class="section records-container">
+    <div class="records-header">
+      <h2>Attendance Records</h2>
+      <p>View all recorded attendance history and student attendance statistics.</p>
+    </div>
+    <div id="recordsDisplay"></div>
+  </div>
+
+  <!-- Attendance Report Section -->
+  <div id="report" class="section">
+    <div class="report-section">
+      <div class="report-header">
+        <h2>Attendance Report</h2>
+        <p>Comprehensive attendance analytics and detailed reports for all classes.</p>
+      </div>
+
+      <div class="report-filters">
+        <div class="filter-group">
+          <label for="classFilter">Filter by Class:</label>
+          <select id="classFilter" onchange="generateReport()">
+            <option value="">All Classes</option>
+            <option value="L3A">L3A</option>
+            <option value="L3B">L3B</option>
+            <option value="L4A">L4A</option>
+            <option value="L4B">L4B</option>
+            <option value="L5A">L5A</option>
+            <option value="L5B">L5B</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="dateFilter">Filter by Date:</label>
+          <input type="date" id="dateFilter" onchange="generateReport()">
+        </div>
+      </div>
+
+      <div class="report-stats" id="reportStats"></div>
+      <div class="report-table-wrapper"><table class="report-table" id="reportTable"></table></div>
+      <button class="export-btn" onclick="exportReport()">📥 Export as CSV</button>
+    </div>
+  </div>
+
+  <!-- About Us Section -->
+  <div id="about" class="section">
+    <div class="about-section">
+      <div class="about-header">
+        <h2>About Us</h2>
+        <p>Committed to providing the best attendance management solution for educational institutions worldwide.</p>
+      </div>
+
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">👨‍💼</div>
+          <div class="team-info">
+            <div class="team-name">Kevin Developer</div>
+            <div class="team-role">Lead Developer</div>
+            <div class="team-desc">Heads the development team, architecting solutions and writing clean, maintainable code.</div>
+          </div>
+        </div>
+
+        <div class="team-card">
+          <div class="team-avatar">👩‍🎨</div>
+          <div class="team-info">
+            <div class="team-name">Kevine Designer</div>
+            <div class="team-role">Creative Designer</div>
+            <div class="team-desc">Designs engaging visuals and user interfaces that are both attractive and user-friendly.</div>
+          </div>
+        </div>
+
+        <div class="team-card">
+          <div class="team-avatar">👨‍💻</div>
+          <div class="team-info">
+            <div class="team-name">Primo Engineer</div>
+            <div class="team-role">Backend Developer</div>
+            <div class="team-desc">Builds robust and scalable backend systems that power our attendance management platform.</div>
+          </div>
+        </div>
+
+        <div class="team-card">
+          <div class="team-avatar">👩‍🔬</div>
+          <div class="team-info">
+            <div class="team-name">Caline Analyst</div>
+            <div class="team-role">Data Analyst</div>
+            <div class="team-desc">Analyzes attendance patterns and provides insights to improve system performance.</div>
+          </div>
+        </div>
+
+        <div class="team-card">
+          <div class="team-avatar">🧑‍💼</div>
+          <div class="team-info">
+            <div class="team-name">Elvis</div>
+            <div class="team-role">CEO</div>
+            <div class="team-desc">Visionary leader steering the company towards innovation and success.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Us Section -->
+  <div id="contact" class="section">
+    <div class="contact-section">
+      <div class="contact-header">
+        <h2>Get In Touch</h2>
+        <p>Have questions or need support? We'd love to hear from you. Get in touch with our team today.</p>
+      </div>
+
+      <div class="contact-wrapper">
+        <form class="contact-form" onsubmit="sendMessage(event)">
+          <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+          <div class="form-group">
+            <label for="subject">Subject *</label>
+            <input type="text" id="subject" name="subject" required>
+          </div>
+          <div class="form-group">
+            <label for="message">Message *</label>
+            <textarea id="message" name="message" required></textarea>
+          </div>
+          <button type="submit" class="submit-btn">Send Message</button>
+        </form>
+
+        <div class="contact-info">
+          <div class="info-card">
+            <div class="info-icon">📍</div>
+            <div class="info-title">Address</div>
+            <div class="info-content">123 Education Street<br>Learning City, LC 12345<br>Country</div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon">📞</div>
+            <div class="info-title">Phone</div>
+            <div class="info-content">+1 (555) 123-4567<br>+1 (555) 987-6543<br>Available Mon-Fri, 9AM-5PM</div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon">✉️</div>
+            <div class="info-title">Email</div>
+            <div class="info-content">support@attendance.com<br>info@attendance.com<br>We reply within 24 hours</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- Students Section -->
+  <div id="students" class="section">
+    <div class="manage-header">
+      <h2>Student Management</h2>
+      <p>View and add students.</p>
+    </div>
+    <div class="cards" id="studentsContainer"></div>
+    <button class="save-all-btn" onclick="promptAddStudent()">➕ Add Student</button>
+  </div>
+
+  <!-- Teachers Section -->
+  <div id="teachers" class="section">
+    <div class="manage-header">
+      <h2>Teacher Management</h2>
+      <p>View and add teachers.</p>
+    </div>
+    <div class="cards" id="teachersContainer"></div>
+    <button class="save-all-btn" onclick="promptAddTeacher()">➕ Add Teacher</button>
+  </div>
+
+  <!-- Bus Tickets Section -->
+  <div id="bus" class="section">
+    <div class="report-section">
+      <div class="report-header">
+        <h2>Bus Ticketing</h2>
+        <p>Assign bus tickets for student routes.</p>
+      </div>
+      <form id="busForm" onsubmit="addBusTicket(event)">
+        <div class="filter-group">
+          <label>Student ID</label>
+          <input type="text" id="busStudentId" required />
+        </div>
+        <div class="filter-group">
+          <label>Route</label>
+          <select id="busRoute">
+            <option>Gitarama</option>
+            <option>Musanze</option>
+            <option>Kigali</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Date</label>
+          <input type="date" id="busDate" required />
+        </div>
+        <button type="submit" class="submit-btn">Assign Ticket</button>
+      </form>
+      <div id="busTicketsContainer" style="margin-top:2rem"></div>
+    </div>
+  </div>
+
+  <!-- Discipline Section -->
+  <div id="discipline" class="section">
+    <div class="report-section">
+      <div class="report-header">
+        <h2>Discipline Records</h2>
+        <p>Log disciplinary incidents.</p>
+      </div>
+      <form id="disciplineForm" onsubmit="addDisciplineRecord(event)">
+        <div class="filter-group">
+          <label>Student ID</label>
+          <input type="text" id="discStudentId" required />
+        </div>
+        <div class="filter-group">
+          <label>Incident</label>
+          <textarea id="discIncident" required></textarea>
+        </div>
+        <div class="filter-group">
+          <label>Action Taken</label>
+          <input type="text" id="discAction" required />
+        </div>
+        <button type="submit" class="submit-btn">Log Incident</button>
+      </form>
+      <div id="disciplineContainer" style="margin-top:2rem"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Function to switch sections with active nav button styling
+  function showSection(sectionId) {
+    // Hide all sections
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+    // Show selected section
+    const selectedSection = document.getElementById(sectionId);
+    if (selectedSection) {
+      selectedSection.classList.add('active');
+    }
+
+    // Update active nav button
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    
+    // Find button with matching onclick and add active class
+    const buttons = document.querySelectorAll('.nav-btn');
+    buttons.forEach(btn => {
+      if (btn.getAttribute('onclick') === `showSection('${sectionId}')`) {
+        btn.classList.add('active');
+      }
+    });
+
+    // Scroll to top
+    window.scrollTo(0, 0);
+
+    // Load section-specific data
+    if (sectionId === 'home') {
+      updateDashboard();
+    } else if (sectionId === 'students') {
+      renderStudents();
+    } else if (sectionId === 'teachers') {
+      renderTeachers();
+    } else if (sectionId === 'manage') {
+      updateDashboard();
+    } else if (sectionId === 'view') {
+      loadRecords();
+    } else if (sectionId === 'bus') {
+      renderBusTickets();
+    } else if (sectionId === 'discipline') {
+      renderDiscipline();
+    } else if (sectionId === 'report') {
+      generateReport();
+    }
+  }
+
+  // Thin header on scroll
+  function setupScrollListener() {
+    const header = document.querySelector('header');
+    let scrollTimeout;
+    
+    window.addEventListener('scroll', () => {
+      clearTimeout(scrollTimeout);
+      
+      if (window.scrollY > 50) {
+        header.classList.add('thin');
+      } else {
+        header.classList.remove('thin');
+      }
+      
+      // Remove thin class on hover
+      scrollTimeout = setTimeout(() => {
+        if (window.scrollY > 50) {
+          header.classList.add('thin');
+        }
+      }, 2000);
+    });
+
+    // Remove thin on header hover
+    header.addEventListener('mouseenter', () => {
+      header.classList.remove('thin');
+      clearTimeout(scrollTimeout);
+    });
+
+    header.addEventListener('mouseleave', () => {
+      if (window.scrollY > 50) {
+        header.classList.add('thin');
+      }
+    });
+  }
+
+  // Data setup with real student data
+  const classes = {
+    'L3A': [], 'L3B': [], 'L4A': [], 'L4B': [], 'L5A': [], 'L5B': []
+  };
+
+  // Real student names database
+  const realStudentNames = {
+    'L3A': [
+      { id: '101', name: 'Ahmed Hassan' }, { id: '102', name: 'Fatima Ali' },
+      { id: '103', name: 'Mohammad Karim' }, { id: '104', name: 'Aisha Mohamed' },
+      { id: '105', name: 'Ibrahim Khan' }, { id: '106', name: 'Noor Saeed' },
+      { id: '107', name: 'Omar Abdullah' }, { id: '108', name: 'Leila Ahmad' },
+      { id: '109', name: 'Hassan Malik' }, { id: '110', name: 'Sara Ahmed' },
+      { id: '111', name: 'Khalid Ibrahim' }, { id: '112', name: 'Hana Kim' },
+      { id: '113', name: 'Faisal Rahman' }, { id: '114', name: 'Zainab Hassan' },
+      { id: '115', name: 'Youssef Ahmed' }, { id: '116', name: 'Maha Abdullah' },
+      { id: '117', name: 'Tariq Saleem' }, { id: '118', name: 'Amina Khan' },
+      { id: '119', name: 'Rashid Karim' }, { id: '120', name: 'Dina Mohamed' },
+      { id: '121', name: 'Ali Mohsin' }, { id: '122', name: 'Layla Ahmed' },
+      { id: '123', name: 'Samir Khan' }, { id: '124', name: 'Selena Hassan' },
+      { id: '125', name: 'Nabil Ibrahim' }, { id: '126', name: 'Rania Malik' },
+      { id: '127', name: 'Karim Abdullah' }, { id: '128', name: 'Yasmine Karim' },
+      { id: '129', name: 'Waleed Saeed' }, { id: '130', name: 'Rana Ahmed' }
+    ],
+    'L3B': [
+      { id: '201', name: 'Sarah Johnson' }, { id: '202', name: 'Michael Brown' },
+      { id: '203', name: 'Emma Wilson' }, { id: '204', name: 'David Miller' },
+      { id: '205', name: 'Olivia Taylor' }, { id: '206', name: 'James Anderson' },
+      { id: '207', name: 'Sophia Thomas' }, { id: '208', name: 'Robert Jackson' },
+      { id: '209', name: 'Isabella White' }, { id: '210', name: 'William Harris' },
+      { id: '211', name: 'Mia Martin' }, { id: '212', name: 'Benjamin Garcia' },
+      { id: '213', name: 'Charlotte Rodriguez' }, { id: '214', name: 'Daniel Martinez' },
+      { id: '215', name: 'Amelia Hernandez' }, { id: '216', name: 'Matthew Lopez' },
+      { id: '217', name: 'Harper Gonzalez' }, { id: '218', name: 'Lucas Wilson' },
+      { id: '219', name: 'Evelyn Anderson' }, { id: '220', name: 'Alexander Thomas' },
+      { id: '221', name: 'Abigail Taylor' }, { id: '222', name: 'Michael Moore' },
+      { id: '223', name: 'Emily Jackson' }, { id: '224', name: 'Ethan Davis' },
+      { id: '225', name: 'Elizabeth Lee' }, { id: '226', name: 'Jacob Perez' },
+      { id: '227', name: 'Sofia Hall' }, { id: '228', name: 'Liam Young' },
+      { id: '229', name: 'Ava Alves' }, { id: '230', name: 'Mason Pierce' }
+    ],
+    'L4A': [
+      { id: '301', name: 'Zaid Mohammed' }, { id: '302', name: 'Maryam Ali' },
+      { id: '303', name: 'Omar Hassan' }, { id: '304', name: 'Layla Ahmed' },
+      { id: '305', name: 'Nour Khalid' }, { id: '306', name: 'Sarah Amin' },
+      { id: '307', name: 'Osama Hashem' }, { id: '308', name: 'Fatima Salem' },
+      { id: '309', name: 'Mahmoud Ibrahim' }, { id: '310', name: 'Hana Ahmad' },
+      { id: '311', name: 'Yasser Kamal' }, { id: '312', name: 'Najla Ali' },
+      { id: '313', name: 'Tariq Hussein' }, { id: '314', name: 'Dina Mahmoud' },
+      { id: '315', name: 'Sameh Taha' }, { id: '316', name: 'Shimaah Ibrahim' },
+      { id: '317', name: 'Hatem Abdullah' }, { id: '318', name: 'Wafa Ali' },
+      { id: '319', name: 'Anwar Khalil' }, { id: '320', name: 'Lamia Mohammed' },
+      { id: '321', name: 'Alaa Hassan' }, { id: '322', name: 'Rana Ahmed' },
+      { id: '323', name: 'Hossam Kamal' }, { id: '324', name: 'Nasrin Ali' },
+      { id: '325', name: 'Salah Ibrahim' }, { id: '326', name: 'Jehan Mahmoud' },
+      { id: '327', name: 'Najm Eldin Hassan' }, { id: '328', name: 'Hayfa Ali' },
+      { id: '329', name: 'Mustafa Taha' }, { id: '330', name: 'Janna Ahmed' }
+    ],
+    'L4B': [
+      { id: '401', name: 'John Smith' }, { id: '402', name: 'Jessica Davis' },
+      { id: '403', name: 'Chris Johnson' }, { id: '404', name: 'Ashley Brown' },
+      { id: '405', name: 'Ryan Williams' }, { id: '406', name: 'Jennifer Garcia' },
+      { id: '407', name: 'Kyle Martinez' }, { id: '408', name: 'Michelle Rodriguez' },
+      { id: '409', name: 'Brandon Lopez' }, { id: '410', name: 'Amanda Gonzalez' },
+      { id: '411', name: 'Justin Wilson' }, { id: '412', name: 'Amber Anderson' },
+      { id: '413', name: 'Tyler Thomas' }, { id: '414', name: 'Sophia Taylor' },
+      { id: '415', name: 'Zachary Moore' }, { id: '416', name: 'Hannah Jackson' },
+      { id: '417', name: 'Andrew White' }, { id: '418', name: 'Madison Harris' },
+      { id: '419', name: 'Kevin Martin' }, { id: '420', name: 'Kayla Thompson' },
+      { id: '421', name: 'Brian Garcia' }, { id: '422', name: 'Brooke Martinez' },
+      { id: '423', name: 'Eric Robinson' }, { id: '424', name: 'Alexa Clark' },
+      { id: '425', name: 'Jason Rodriguez' }, { id: '426', name: 'Chloe Lewis' },
+      { id: '427', name: 'Matthew Lee' }, { id: '428', name: 'Grace Walker' },
+      { id: '429', name: 'Mark Hall' }, { id: '430', name: 'Natalie Allen' }
+    ],
+    'L5A': [
+      { id: '501', name: 'Mahmoud Abdulaziz' }, { id: '502', name: 'Siham Ali' },
+      { id: '503', name: 'Jamal Hussein' }, { id: '504', name: 'Rahab Ahmed' },
+      { id: '505', name: 'Kamel Ibrahim' }, { id: '506', name: 'Nihal Mahmoud' },
+      { id: '507', name: 'Ali Mohammed' }, { id: '508', name: 'Doaa Ali' },
+      { id: '509', name: 'Mahmoud Salem' }, { id: '510', name: 'Ghada Ali' },
+      { id: '511', name: 'Karim Hassan' }, { id: '512', name: 'Safaa Ahmed' },
+      { id: '513', name: 'Yaseen Mahmoud' }, { id: '514', name: 'Samira Ali' },
+      { id: '515', name: 'Louay Kamel' }, { id: '516', name: 'Reem Mohammed' },
+      { id: '517', name: 'Emad Ibrahim' }, { id: '518', name: 'Nadia Hassan' },
+      { id: '519', name: 'Sharif Ali' }, { id: '520', name: 'Ghareya Mahmoud' },
+      { id: '521', name: 'Fadel Ahmed' }, { id: '522', name: 'Lobna Ali' },
+      { id: '523', name: 'Hamada Mohammed' }, { id: '524', name: 'Wadoud Hassan' },
+      { id: '525', name: 'Qassem Ibrahim' }, { id: '526', name: 'Hana Mahmoud' },
+      { id: '527', name: 'Saleem Ali' }, { id: '528', name: 'Jumana Ahmed' },
+      { id: '529', name: 'Adel Mohammed' }, { id: '530', name: 'Mona Ali' }
+    ],
+    'L5B': [
+      { id: '601', name: 'Jonathan Gray' }, { id: '602', name: 'Victoria Wright' },
+      { id: '603', name: 'Patrick Scott' }, { id: '604', name: 'Brittany Green' },
+      { id: '605', name: 'Steven Adams' }, { id: '606', name: 'Courtney Nelson' },
+      { id: '607', name: 'Paul Carter' }, { id: '608', name: 'Madison Sonya' },
+      { id: '609', name: 'Mark Evans' }, { id: '610', name: 'Diana Edwards' },
+      { id: '611', name: 'Donald Collins' }, { id: '612', name: 'Scarlett Reeves' },
+      { id: '613', name: 'George Morris' }, { id: '614', name: 'Margaret Rogers' },
+      { id: '615', name: 'Kenneth Morgan' }, { id: '616', name: 'Samantha Peterson' },
+      { id: '617', name: 'Steven Gray' }, { id: '618', name: 'Rachel Gray' },
+      { id: '619', name: 'Edward Bell' }, { id: '620', name: 'Julie Gomez' },
+      { id: '621', name: 'Brian Carroll' }, { id: '622', name: 'Denise Maxwell' },
+      { id: '623', name: 'Ronald Woods' }, { id: '624', name: 'Kathryn Watts' },
+      { id: '625', name: 'Anthony Parks' }, { id: '626', name: 'Beverly Rice' },
+      { id: '627', name: 'Frank Bennett' }, { id: '628', name: 'Gloria Berry' },
+      { id: '629', name: 'Ryan Grant' }, { id: '630', name: 'Rose Hawkins' }
+    ]
+  };
+
+  // Populate classes with real student data
+  for (const className in classes) {
+    classes[className] = realStudentNames[className] || [];
+  }
+
+  // Update Dashboard
+  function updateDashboard() {
+    // compute total students either from registered list or attendance classes
+    let totalStudents = students.length || 0;
+    if (totalStudents === 0) {
+      for (const className in classes) {
+        totalStudents += classes[className].length;
+      }
+    }
+
+    let presentCount = 0;
+    let absentCount = 0;
+
+    for (const className in classes) {
+      document.querySelectorAll(`#table${className} .present`).forEach(cb => {
+        if (cb.checked) presentCount++;
+      });
+
+      document.querySelectorAll(`#table${className} .absent`).forEach(cb => {
+        if (cb.checked) absentCount++;
+      });
+    }
+
+    const attendanceRate = totalStudents > 0 ? Math.round((presentCount / totalStudents) * 100) : 0;
+
+    document.getElementById('totalStudents').textContent = totalStudents;
+    document.getElementById('presentToday').textContent = presentCount;
+    document.getElementById('absentToday').textContent = absentCount;
+    document.getElementById('attendanceRate').textContent = attendanceRate + '%';
+  }
+
+  // Save all attendance
+  function saveAllAttendance() {
+    const records = [];
+    const today = new Date().toISOString().split('T')[0];
+
+    for (const className in classes) {
+      const absentees = new Set();
+      document.querySelectorAll(`#table${className} .absent`).forEach(cb => {
+        if (cb.checked) absentees.add(cb.getAttribute('data-id'));
+      });
+
+      document.querySelectorAll(`#table${className} .present`).forEach(cb => {
+        const id = cb.getAttribute('data-id');
+        const student = classes[className].find(s => s.id === id);
+        const name = student ? student.name : '';
+        const status = absentees.has(id) ? 'Absent' : 'Present';
+
+        records.push({ class: className, id, name, date: today, status });
+      });
+    }
+
+    let existingRecords = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+    existingRecords = existingRecords.filter(r => r.date !== today);
+    existingRecords = existingRecords.concat(records);
+
+    localStorage.setItem('attendanceRecords', JSON.stringify(existingRecords));
+    alert('✅ Attendance saved successfully!');
+    updateDashboard();
+  }
+
+  // Load and display records
+  function loadRecords() {
+    const records = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+    const container = document.getElementById('recordsDisplay');
+    container.innerHTML = '';
+
+    if (records.length === 0) {
+      container.innerHTML = `
+        <div class="no-records">
+          <div class="no-records-icon">📭</div>
+          <p>No attendance records found yet. Start by managing attendance in the Manage section.</p>
+        </div>
+      `;
+      return;
+    }
+
+    // Group records by date and class
+    const grouped = {};
+    records.forEach(r => {
+      const key = `${r.date} - ${r.class}`;
+      if (!grouped[key]) grouped[key] = [];
+      grouped[key].push(r);
+    });
+
+    for (const key in grouped) {
+      const section = document.createElement('div');
+      section.className = 'record-section';
+
+      const title = document.createElement('h3');
+      title.textContent = key;
+      section.appendChild(title);
+
+      const table = document.createElement('table');
+
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+      `;
+
+      const tbody = document.createElement('tbody');
+
+      grouped[key].forEach(rec => {
+        const row = document.createElement('tr');
+        const statusBadge = `<span class="status-badge status-${rec.status.toLowerCase()}">${rec.status}</span>`;
+        row.innerHTML = `
+          <td>${rec.id}</td>
+          <td style="text-align: left;">${rec.name}</td>
+          <td>${statusBadge}</td>
+          <td>${rec.date}</td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      table.appendChild(tbody);
+      section.appendChild(table);
+      container.appendChild(section);
+    }
+  }
+
+  // Generate Attendance Report
+  function generateReport() {
+    const records = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+    const classFilter = document.getElementById('classFilter').value;
+    const dateFilter = document.getElementById('dateFilter').value;
+
+    // Filter records
+    let filteredRecords = records;
+    if (classFilter) {
+      filteredRecords = filteredRecords.filter(r => r.class === classFilter);
+    }
+    if (dateFilter) {
+      filteredRecords = filteredRecords.filter(r => r.date === dateFilter);
+    }
+
+    // Calculate stats
+    const statsContainer = document.getElementById('reportStats');
+    statsContainer.innerHTML = '';
+
+    if (filteredRecords.length === 0) {
+      const reportTable = document.getElementById('reportTable');
+      reportTable.innerHTML = '<tr><td colspan="4" class="no-report-data">No data available for selected filters</td></tr>';
+      return;
+    }
+
+    // Count present/absent by class
+    const statsByClass = {};
+    filteredRecords.forEach(r => {
+      if (!statsByClass[r.class]) {
+        statsByClass[r.class] = { present: 0, absent: 0, total: 0 };
+      }
+      if (r.status === 'Present') {
+        statsByClass[r.class].present++;
+      } else {
+        statsByClass[r.class].absent++;
+      }
+      statsByClass[r.class].total++;
+    });
+
+    // Display stats
+    for (const cls in statsByClass) {
+      const stats = statsByClass[cls];
+      const attendancePercent = Math.round((stats.present / stats.total) * 100);
+      const statCard = document.createElement('div');
+      statCard.className = `report-stat-card ${attendancePercent >= 70 ? 'high-attendance' : 'low-attendance'}`;
+      statCard.innerHTML = `
+        <div class="report-stat-label">${cls} Attendance</div>
+        <div class="report-stat-value">${attendancePercent}%</div>
+        <div class="report-stat-desc">Present: ${stats.present} | Absent: ${stats.absent}</div>
+      `;
+      statsContainer.appendChild(statCard);
+    }
+
+    // Display table
+    const reportTable = document.getElementById('reportTable');
+    reportTable.innerHTML = `
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Class</th>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+    `;
+
+    const tbody = document.createElement('tbody');
+    filteredRecords.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(rec => {
+      const row = document.createElement('tr');
+      const statusBadge = `<span class="status-badge status-${rec.status.toLowerCase()}">${rec.status}</span>`;
+      row.innerHTML = `
+        <td>${rec.date}</td>
+        <td>${rec.class}</td>
+        <td>${rec.id}</td>
+        <td style="text-align: left;">${rec.name}</td>
+        <td>${statusBadge}</td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    reportTable.appendChild(tbody);
+  }
+
+  // Export report as CSV
+  function exportReport() {
+    const records = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+    const classFilter = document.getElementById('classFilter').value;
+    const dateFilter = document.getElementById('dateFilter').value;
+
+    let filteredRecords = records;
+    if (classFilter) {
+      filteredRecords = filteredRecords.filter(r => r.class === classFilter);
+    }
+    if (dateFilter) {
+      filteredRecords = filteredRecords.filter(r => r.date === dateFilter);
+    }
+
+    if (filteredRecords.length === 0) {
+      alert('No data to export!');
+      return;
+    }
+
+    let csv = 'Date,Class,StudentID,Name,Status\n';
+    filteredRecords.forEach(rec => {
+      csv += `${rec.date},${rec.class},${rec.id},${rec.name},${rec.status}\n`;
+    });
+
+    const anchor = document.createElement('a');
+    anchor.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    anchor.download = 'attendance_report.csv';
+    anchor.click();
+    alert('✅ Report exported successfully!');
+  }
+
+  // Bus/discipline/student/teacher data structures
+  let students = JSON.parse(localStorage.getItem('students')) || [];
+  let teachers = JSON.parse(localStorage.getItem('teachers')) || [];
+  let busTickets = JSON.parse(localStorage.getItem('busTickets')) || [];
+  let disciplineRecords = JSON.parse(localStorage.getItem('disciplineRecords')) || [];
+
+  function renderStudents() {
+    const container = document.getElementById('studentsContainer');
+    container.innerHTML = '';
+    if (students.length === 0) {
+      container.innerHTML = '<p class="no-records">No students added yet.</p>';
+      return;
+    }
+    students.forEach(s => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<h3>${s.name}</h3><p>ID: ${s.id}</p>`;
+      container.appendChild(card);
+    });
+  }
+
+  function promptAddStudent() {
+    const id = prompt('Student ID:');
+    const name = prompt('Student full name:');
+    if (id && name) {
+      students.push({ id, name });
+      localStorage.setItem('students', JSON.stringify(students));
+      renderStudents();
+      alert('Student added');
+    }
+  }
+
+  function renderTeachers() {
+    const container = document.getElementById('teachersContainer');
+    container.innerHTML = '';
+    if (teachers.length === 0) {
+      container.innerHTML = '<p class="no-records">No teachers added yet.</p>';
+      return;
+    }
+    teachers.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<h3>${t.name}</h3><p>Subject: ${t.subject}</p>`;
+      container.appendChild(card);
+    });
+  }
+
+  function promptAddTeacher() {
+    const id = prompt('Teacher ID:');
+    const name = prompt('Teacher full name:');
+    const subject = prompt('Subject taught:');
+    if (id && name && subject) {
+      teachers.push({ id, name, subject });
+      localStorage.setItem('teachers', JSON.stringify(teachers));
+      renderTeachers();
+      alert('Teacher added');
+    }
+  }
+
+  function renderBusTickets() {
+    const container = document.getElementById('busTicketsContainer');
+    container.innerHTML = '';
+    if (busTickets.length === 0) {
+      container.innerHTML = '<p class="no-records">No tickets issued yet.</p>';
+      return;
+    }
+    busTickets.forEach(bt => {
+      const card = document.createElement('div');
+      card.className = 'info-card';
+      card.innerHTML = `<div><strong>${bt.date}</strong> - ${bt.studentId} to ${bt.route}</div>`;
+      container.appendChild(card);
+    });
+  }
+
+  function addBusTicket(event) {
+    event.preventDefault();
+    const studentId = document.getElementById('busStudentId').value;
+    const route = document.getElementById('busRoute').value;
+    const date = document.getElementById('busDate').value;
+    if (studentId && route && date) {
+      busTickets.push({ studentId, route, date });
+      localStorage.setItem('busTickets', JSON.stringify(busTickets));
+      renderBusTickets();
+      document.getElementById('busForm').reset();
+      alert('Ticket assigned');
+    }
+  }
+
+  function renderDiscipline() {
+    const container = document.getElementById('disciplineContainer');
+    container.innerHTML = '';
+    if (disciplineRecords.length === 0) {
+      container.innerHTML = '<p class="no-records">No incidents logged yet.</p>';
+      return;
+    }
+    disciplineRecords.forEach(dr => {
+      const card = document.createElement('div');
+      card.className = 'info-card';
+      card.innerHTML = `<div><strong>${dr.date}</strong> - ${dr.studentId}</div><div>${dr.incident}</div><div>Action: ${dr.action}</div>`;
+      container.appendChild(card);
+    });
+  }
+
+  function addDisciplineRecord(event) {
+    event.preventDefault();
+    const studentId = document.getElementById('discStudentId').value;
+    const incident = document.getElementById('discIncident').value;
+    const action = document.getElementById('discAction').value;
+    const date = new Date().toISOString().split('T')[0];
+    if (studentId && incident && action) {
+      disciplineRecords.push({ studentId, incident, action, date });
+      localStorage.setItem('disciplineRecords', JSON.stringify(disciplineRecords));
+      renderDiscipline();
+      document.getElementById('disciplineForm').reset();
+      alert('Incident logged');
+    }
+  }
+
+  // Send Contact Message
+  function sendMessage(event) {
+    event.preventDefault();
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const subject = document.getElementById('subject').value;
+    const message = document.getElementById('message').value;
+
+    // Save to localStorage (in real app, send to server)
+    const messages = JSON.parse(localStorage.getItem('contactMessages')) || [];
+    messages.push({
+      name,
+      email,
+      subject,
+      message,
+      date: new Date().toISOString().split('T')[0],
+      time: new Date().toLocaleTimeString()
+    });
+
+    localStorage.setItem('contactMessages', JSON.stringify(messages));
+
+    alert(`✅ Thank you for your message, ${name}! We'll get back to you soon.`);
+    document.querySelector('.contact-form').reset();
+  }
+
+  // Initialize on page load
+  window.addEventListener('DOMContentLoaded', () => {
+    // Setup smooth scroll listener for thin header
+    setupScrollListener();
+    
+    // Populate classes with real student data
+    const container = document.getElementById('classesContainer');
+    if (container) {
+      for (const className in classes) {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const header = document.createElement('div');
+        header.className = 'card-header';
+        header.textContent = `${className} SWD`;
+        card.appendChild(header);
+
+        const content = document.createElement('div');
+        content.className = 'card-content';
+
+        const table = document.createElement('table');
+        table.id = `table${className}`;
+
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Present</th>
+              <th>Absent</th>
+            </tr>
+          </thead>
+        `;
+
+        const tbody = document.createElement('tbody');
+        classes[className].forEach(student => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${student.id}</td>
+            <td style="text-align: left;">${student.name}</td>
+            <td><input type="checkbox" class="present" data-class="${className}" data-id="${student.id}"></td>
+            <td><input type="checkbox" class="absent" data-class="${className}" data-id="${student.id}"></td>
+          `;
+          tbody.appendChild(row);
+        });
+        table.appendChild(tbody);
+        content.appendChild(table);
+        card.appendChild(content);
+        container.appendChild(card);
+      }
+    }
+    
+    // Update dashboard
+    updateDashboard();
+  });
+</script>
+
+</body>
+</html>
